@@ -58,7 +58,7 @@ jobs:
           echo "TITLE=$title" >> $GITHUB_ENV
       - name: Send telegram
         run: |
-          sed -i "s|__MOFISH_ISSUE_URL__|https://github.com/jiacai2050/mofish/issues|g" $TELEGRAPH_MESSAGE_FILE
+          sed -i "s|__ISSUE_URL__|https://github.com/jiacai2050/tech-digest/issues|g" $TELEGRAPH_MESSAGE_FILE
           export TELEGRAM_TOKEN=${{ secrets.TELEGRAM_TOKEN }}
           export TELEGRAPH_TOKEN=${{ secrets.TELEGRAPH_TOKEN }}
           # export TELEGRAM_CHAT_ID="@mofish_break"

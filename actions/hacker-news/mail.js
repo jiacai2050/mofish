@@ -91,7 +91,7 @@ const file_opts = { encoding: "utf8", flags: "a" };
 
 async function main() {
   const github_sha = process.env.GITHUB_SHA || "main";
-  const github_repo = process.env.GITHUB_REPOSITORY || "jiacai2050/mofish";
+  const github_repo = process.env.GITHUB_REPOSITORY || "jiacai2050/tech-digest";
 
   const myArgs = process.argv.slice(2);
   const output = myArgs[0] || "hackernews_result.html";

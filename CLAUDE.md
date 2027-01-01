@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Mofish is a daily aggregator for Hacker News and V2EX hot posts with AI-generated summaries. Data is fetched via GitHub Actions, stored as per-day JSON files, and distributed through multiple channels (GitHub Issues, Telegram, email, GitHub Pages site).
+Tech Digest is a daily aggregator for Hacker News and V2EX hot posts with AI-generated summaries. Data is fetched via GitHub Actions, stored as per-day JSON files, and distributed through multiple channels (GitHub Issues, Telegram, email, GitHub Pages site).
 
 ## Commands
 

@@ -64,8 +64,8 @@ jobs:
           git status
       - name: Add hackernew to github repo
         run: |
-          git config user.name "mofish-bot"
-          git config user.email "mofish-bot@users.noreply.github.com"
+          git config user.name "tech-digest-bot"
+          git config user.email "tech-digest-bot@users.noreply.github.com"
           git add data/
           git diff --cached --quiet || git commit -m "Commit from GitHub Actions (newsletter)"
           git push
@@ -80,10 +80,10 @@ jobs:
       - name: Add issue link to telegram message
         run: |
           GITHUB_ISSUE_URL=${{ steps.create-issue.outputs.url }}
-          GITHUB_ISSUE_URL="${GITHUB_ISSUE_URL:-https://github.com/jiacai2050/mofish}"
+          GITHUB_ISSUE_URL="${GITHUB_ISSUE_URL:-https://github.com/jiacai2050/tech-digest}"
           echo "GITHUB_ISSUE_URL=${GITHUB_ISSUE_URL}" >> $GITHUB_ENV
-          sed -i "s|__MOFISH_ISSUE_URL__|${GITHUB_ISSUE_URL}|g" $TEXT_OUTPUT
-          sed -i "s|__MOFISH_ISSUE_URL__|${GITHUB_ISSUE_URL}|g" $HTML_OUTPUT
+          sed -i "s|__ISSUE_URL__|${GITHUB_ISSUE_URL}|g" $TEXT_OUTPUT
+          sed -i "s|__ISSUE_URL__|${GITHUB_ISSUE_URL}|g" $HTML_OUTPUT
       - name: Create telegraph hnews post
         if: "!cancelled()"
         uses: jiacai2050/telegraph-action@v1
@@ -94,7 +94,7 @@ jobs:
           chat-id: "-1002672418956"
           title: ${{ env.TITLE }}
           body-file: ${{ env.TELEGRAPH_MESSAGE_FILE }}
-          author-name: "mofish"
+          author-name: "Tech Digest"
           author-url: "${{ env.GITHUB_ISSUE_URL }}"
       - name: Create telegraph v2ex post
         if: "!cancelled()"
@@ -106,7 +106,7 @@ jobs:
           chat-id: "-1002672418956"
           title: V2EX-${{ env.POST_DATE }}
           body-file: ${{ env.TELEGRAM_MESSAGE_FILE }}
-          author-name: "mofish"
+          author-name: "Tech Digest"
           author-url: "${{ env.GITHUB_ISSUE_URL }}"
       - name: Append link to step summary
         if: "!cancelled()"

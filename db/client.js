@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const client = createClient({
-  url: process.env.TURSO_DB_URL || "file:./mofish.db",
+  url: process.env.TURSO_DB_URL || "file:./tech-digest.db",
   authToken: process.env.TURSO_TOKEN,
 });
 

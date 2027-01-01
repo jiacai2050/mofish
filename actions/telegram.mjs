@@ -6,7 +6,7 @@ const CHAT_ID = process.env.TELEGRAM_CHAT_ID || "-1002672418956";
 const MESSAGE_FILE = process.env.TELEGRAM_MESSAGE_FILE || "telegram-bot.md";
 
 const POST_URL =
-  process.env.TELEGRAPH_POST_URL || "https://github.com/jiacai2050/mofish";
+  process.env.TELEGRAPH_POST_URL || "https://github.com/jiacai2050/tech-digest";
 const POST_TITLE = process.env.TELEGRAPH_POST_TITLE || "HNew Digst";
 
 async function sendMessage() {

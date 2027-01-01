@@ -1,5 +1,5 @@
 #+TITLE: SQLite Babel Demo
-#+PROPERTY: header-args:sqlite :db mofish.db :colnames yes :results table
+#+PROPERTY: header-args:sqlite :db tech-digest.db :colnames yes :results table
 
 * 查询
 #+begin_src sqlite

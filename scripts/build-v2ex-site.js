@@ -82,7 +82,7 @@ function write_site() {
   }
 
   const searchIndex = [];
-  for (const date of dates) {
+  for (const date of dates.slice().reverse()) {
     dayMap.get(date).forEach((post, idx) => {
       searchIndex.push({ t: post.title, d: date, i: idx });
     });

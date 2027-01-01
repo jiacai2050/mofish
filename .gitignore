@@ -15,5 +15,6 @@ telegram-bot.md
 text-part.txt
 telegraph.md
 mofish.db
+tech-digest.db
 dist/
 backfill.js

@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= isArchive ? `${currentYear} 年归档 · 摸鱼日报 Hacker News` : '摸鱼日报 · Hacker News 每日热帖摘要' %></title>
+  <title><%= isArchive ? `${currentYear} 年归档 · Tech Digest` : 'Tech Digest · 每日精选 Hacker News 热帖摘要' %></title>
   <script>
-    (function(){var t=localStorage.getItem('mofish-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);})();
+    (function(){var t=localStorage.getItem('tech-digest-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);})();
   </script>
   <link rel="stylesheet" href="<%= basePath %>style.css">
-  <link rel="alternate" type="application/atom+xml" title="摸鱼日报 · Hacker News 热帖" href="<%= basePath %>feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="Tech Digest · Hacker News" href="<%= basePath %>feed.xml">
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
       <div class="header-left">
-        <a href="<%= basePath || './' %>" class="site-brand">摸鱼日报</a>
+        <a href="<%= basePath || './' %>" class="site-brand">Tech Digest</a>
         <nav class="channel-switch" aria-label="频道切换">
           <a href="<%= basePath || './' %>" class="active">Hacker News</a>
           <a href="<%= basePath %>v2ex/">V2EX</a>
@@ -22,7 +22,7 @@
       </div>
       <div class="header-actions">
         <a href="<%= basePath %>feed.xml">RSS</a>
-        <a href="https://github.com/jiacai2050/mofish" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/jiacai2050/tech-digest" target="_blank" rel="noopener">GitHub</a>
         <button type="button" id="theme-toggle" class="theme-toggle">深色</button>
       </div>
     </div>
@@ -84,7 +84,7 @@
     <% } %>
 
     <footer class="site-footer">
-      <span>By <a href="https://jiacai2050.github.io/" target="_blank" rel="noopener">Jiacai Liu</a> · <a href="https://github.com/jiacai2050/mofish" target="_blank" rel="noopener">GitHub</a> · <a href="<%= basePath %>feed.xml">Atom Feed</a></span>
+      <span>By <a href="https://jiacai2050.github.io/" target="_blank" rel="noopener">Jiacai Liu</a> · <a href="https://github.com/jiacai2050/tech-digest" target="_blank" rel="noopener">GitHub</a> · <a href="<%= basePath %>feed.xml">Atom Feed</a></span>
     </footer>
   </main>
 

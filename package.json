@@ -1,8 +1,8 @@
 {
-  "name": "mofish",
+  "name": "tech-digest",
   "version": "1.0.0",
   "private": true,
-  "description": "了解社区最新动态，掌握摸鱼最佳姿势",
+  "description": "每日精选技术社区热帖与 AI 摘要，高效追踪前沿动态",
   "dependencies": {
     "@libsql/client": "^0.15.15",
     "@mozilla/readability": "^0.5.0",

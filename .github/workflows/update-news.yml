@@ -44,8 +44,8 @@ jobs:
           node actions/update-news.js $args
       - name: Commit data
         run: |
-          git config user.name "mofish-bot"
-          git config user.email "mofish-bot@users.noreply.github.com"
+          git config user.name "tech-digest-bot"
+          git config user.email "tech-digest-bot@users.noreply.github.com"
           git add data/
           git diff --cached --quiet || git commit -m "Update news for ${{ github.event.inputs.day }}"
           git push

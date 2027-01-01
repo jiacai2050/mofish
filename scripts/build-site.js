@@ -101,9 +101,9 @@ function main() {
     fs.writeFileSync(path.join(dayDir, 'index.html'), dayHtml);
   }
 
-  // Generate search index
+  // Generate search index (newest dates first, popularity order within each day)
   const searchIndex = [];
-  for (const date of dates) {
+  for (const date of dates.slice().reverse()) {
     const posts = JSON.parse(fs.readFileSync(path.join(DATA_DIR, date + '.json'), 'utf-8'));
     posts.forEach((post, idx) => {
       searchIndex.push({ t: post.title, d: date, i: idx });

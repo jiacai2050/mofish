@@ -3,7 +3,7 @@
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <title><%= title ? `${title} - 摸鱼日报` : '摸鱼日报' %></title>
+    <title><%= title ? `${title} - Tech Digest` : 'Tech Digest' %></title>
     <style>
       /* -------------------------------------
          BASE & RESETS
@@ -368,7 +368,7 @@
     </style>
   </head>
   <body>
-    <span class="preheader"><%= title ? `${data_time} 摸鱼日报：${title}` : `摸鱼日报 ${data_time}` %></span>
+    <span class="preheader"><%= title ? `${data_time} Tech Digest：${title}` : `Tech Digest ${data_time}` %></span>
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="email-bg">
       <tr>
         <td align="center">
@@ -379,14 +379,14 @@
                   <!-- HEADER -->
                   <tr>
                     <td class="header-cell">
-                      <div class="brand">摸鱼日报</div>
+                      <div class="brand">Tech Digest</div>
                       <div class="header-meta">
                         <%= data_time %> · Hacker News <%= (hn_posts || []).length %> 篇 · V2EX <%= (v2ex_posts || []).length %> 篇
                       </div>
                       <div class="header-links">
                         <a href="http://news.liujiacai.net/<%= data_time %>">网页版阅读</a>
                         <span class="sep">|</span>
-                        <a href="__MOFISH_ISSUE_URL__">GitHub Issue</a>
+                        <a href="__ISSUE_URL__">GitHub Issue</a>
                         <% if ((hn_posts || []).length > 0) { %>
                           <span class="sep">|</span>
                           <a href="#hacker-news">Hacker News</a>

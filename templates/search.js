@@ -1,7 +1,7 @@
 (function () {
   // 1. Theme toggle (persisted in localStorage)
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem('mofish-theme');
+  const savedTheme = localStorage.getItem('tech-digest-theme');
   if (savedTheme === 'light' || savedTheme === 'dark') {
     root.setAttribute('data-theme', savedTheme);
   }
@@ -23,7 +23,7 @@
     toggleBtn.addEventListener('click', function () {
       const next = isDark() ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
-      localStorage.setItem('mofish-theme', next);
+      localStorage.setItem('tech-digest-theme', next);
       syncToggleLabel();
     });
   }
