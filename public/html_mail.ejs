@@ -1,404 +1,434 @@
 <!doctype html>
-<html>
+<html lang="zh-CN">
   <head>
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <title>Hot Posts</title>
+    <title><%= title ? `${title} - 摸鱼日报` : '摸鱼日报' %></title>
     <style>
       /* -------------------------------------
-      GLOBAL RESETS
+         BASE & RESETS
       ------------------------------------- */
-
-      /*All the styling goes here*/
-
-      img {
-      border: none;
-      -ms-interpolation-mode: bicubic;
-      max-width: 100%;
+      body {
+        background-color: #f3f4f6;
+        color: #334155;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        font-size: 15px;
+        line-height: 1.75;
+        margin: 0;
+        padding: 0;
+        -ms-text-size-adjust: 100%;
+        -webkit-text-size-adjust: 100%;
       }
 
-      body {
-      background-color: #f6f6f6;
-      font-family: sans-serif;
-      -webkit-font-smoothing: antialiased;
-      font-size: 14px;
-      line-height: 1.4;
-      margin: 0;
-      padding: 0;
-      -ms-text-size-adjust: 100%;
-      -webkit-text-size-adjust: 100%;
+      img {
+        border: 0;
+        max-width: 100%;
+        height: auto;
+        display: inline-block;
       }
 
       table {
-      border-collapse: separate;
-      mso-table-lspace: 0pt;
-      mso-table-rspace: 0pt;
-      width: 100%; }
-      table td {
-      font-family: sans-serif;
-      font-size: 14px;
-      vertical-align: top;
+        border-collapse: collapse;
+        mso-table-lspace: 0pt;
+        mso-table-rspace: 0pt;
+        width: 100%;
       }
 
-      /* -------------------------------------
-      BODY & CONTAINER
-      ------------------------------------- */
-
-      .body {
-      background-color: #f6f6f6;
-      width: 100%;
-      }
-
-      /* Set a max-width, and make it display as block so it will automatically stretch to that width, but will also shrink down on a phone or something */
-      .container {
-      display: block;
-      margin: 0 auto !important;
-      /* makes it centered */
-      max-width: 580px;
-      padding: 10px;
-      width: 580px;
-      }
-
-      /* This should also be a block element, so that it will fill 100% of the .container */
-      .content {
-      box-sizing: border-box;
-      display: block;
-      margin: 0 auto;
-      max-width: 580px;
-      padding: 10px;
-      }
-
-      /* -------------------------------------
-      HEADER, FOOTER, MAIN
-      ------------------------------------- */
-      .main {
-      background: #ffffff;
-      border-radius: 3px;
-      width: 100%;
-      }
-
-      .wrapper {
-      box-sizing: border-box;
-      padding: 20px;
-      }
-
-      .content-block {
-      padding-bottom: 10px;
-      padding-top: 10px;
-      }
-
-      .footer {
-      clear: both;
-      margin-top: 10px;
-      text-align: center;
-      width: 100%;
-      }
-      .footer td,
-      .footer p,
-      .footer span,
-      .footer a {
-      color: #999999;
-      font-size: 12px;
-      text-align: center;
-      }
-      td .footer p {
-      text-align: left;
-      }
-      details {
-      border: 1px solid #aaa;
-      border-radius: 4px;
-      padding: .5em .5em 0;
-      }
-
-      summary {
-      margin: -.5em -.5em 0;
-      padding: .5em;
-      }
-
-      details[open] {
-      padding: .5em;
-      }
-
-      details[open] summary {
-      border-bottom: 1px solid #aaa;
-      margin-bottom: .5em;
-      }
-
-      /* -------------------------------------
-      TYPOGRAPHY
-      ------------------------------------- */
-      h1,
-      h2,
-      h3,
-      h4 {
-      color: #000000;
-      font-family: sans-serif;
-      font-weight: 400;
-      line-height: 1.4;
-      margin: 0;
-      margin-bottom: 30px;
-      }
-
-      h1 {
-      font-size: 35px;
-      font-weight: 300;
-      text-align: center;
-      text-transform: capitalize;
-      }
-
-      p,
-      ul,
-      ol {
-      font-family: sans-serif;
-      font-size: 14px;
-      font-weight: normal;
-      margin: 0;
-      margin-bottom: 15px;
-      }
-      p li,
-      ul li,
-      ol li {
-      list-style-position: inside;
-      margin-left: 5px;
+      td {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+        font-size: 15px;
+        vertical-align: top;
       }
 
       a {
-      color: #3498db;
-      text-decoration: underline;
+        color: #2563eb;
+        text-decoration: none;
       }
 
       /* -------------------------------------
-      BUTTONS
+         LAYOUT
       ------------------------------------- */
-      .btn {
-      box-sizing: border-box;
-      width: 100%; }
-      .btn > tbody > tr > td {
-      padding-bottom: 15px; }
-      .btn table {
-      width: auto;
-      }
-      .btn table td {
-      background-color: #ffffff;
-      border-radius: 5px;
-      text-align: center;
-      }
-      .btn a {
-      background-color: #ffffff;
-      border: solid 1px #3498db;
-      border-radius: 5px;
-      box-sizing: border-box;
-      color: #3498db;
-      cursor: pointer;
-      display: inline-block;
-      font-size: 14px;
-      font-weight: bold;
-      margin: 0;
-      padding: 12px 25px;
-      text-decoration: none;
-      text-transform: capitalize;
-      }
-
-      .btn-primary table td {
-      background-color: #3498db;
-      }
-
-      .btn-primary a {
-      background-color: #3498db;
-      border-color: #3498db;
-      color: #ffffff;
-      }
-
-      /* -------------------------------------
-      OTHER STYLES THAT MIGHT BE USEFUL
-      ------------------------------------- */
-      .last {
-      margin-bottom: 0;
-      }
-
-      .first {
-      margin-top: 0;
-      }
-
-      .align-center {
-      text-align: center;
-      }
-
-      .align-right {
-      text-align: right;
-      }
-
-      .align-left {
-      text-align: left;
-      }
-
-      .clear {
-      clear: both;
-      }
-
-      .mt0 {
-      margin-top: 0;
-      }
-
-      .mb0 {
-      margin-bottom: 0;
-      }
-
       .preheader {
-      color: transparent;
-      display: none;
-      height: 0;
-      max-height: 0;
-      max-width: 0;
-      opacity: 0;
-      overflow: hidden;
-      mso-hide: all;
-      visibility: hidden;
-      width: 0;
+        color: transparent;
+        display: none;
+        height: 0;
+        max-height: 0;
+        max-width: 0;
+        opacity: 0;
+        overflow: hidden;
+        mso-hide: all;
+        visibility: hidden;
+        width: 0;
       }
 
-      .powered-by a {
-      text-decoration: none;
+      .email-bg {
+        background-color: #f3f4f6;
+        width: 100%;
+        padding: 20px 0;
       }
 
-      hr {
-      border: 0;
-      border-bottom: 1px solid #f6f6f6;
-      margin: 20px 0;
+      .container {
+        margin: 0 auto;
+        max-width: 860px;
+        width: 100%;
+        table-layout: fixed;
+      }
+
+      .card {
+        background-color: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        overflow: hidden;
+        table-layout: fixed;
+        width: 100%;
       }
 
       /* -------------------------------------
-      RESPONSIVE AND MOBILE FRIENDLY STYLES
+         HEADER
+      ------------------------------------- */
+      .header-cell {
+        background-color: #0f172a;
+        color: #f8fafc;
+        padding: 24px 28px;
+      }
+
+      .brand {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: #ffffff;
+        margin: 0 0 6px 0;
+      }
+
+      .header-meta {
+        font-size: 13px;
+        color: #cbd5e1;
+        margin: 0 0 14px 0;
+      }
+
+      .header-links {
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0;
+      }
+
+      .header-links a {
+        color: #93c5fd;
+        text-decoration: none;
+        margin-right: 12px;
+      }
+
+      .header-links .sep {
+        color: #475569;
+        margin-right: 12px;
+      }
+
+      /* -------------------------------------
+         SECTIONS & POSTS
+      ------------------------------------- */
+      .section-cell {
+        padding: 24px 28px 8px 28px;
+      }
+
+      .section-divider {
+        border-top: 6px solid #f3f4f6;
+      }
+
+      .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 18px 0;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e2e8f0;
+      }
+
+      .section-title-hn {
+        border-bottom-color: #ff6600;
+      }
+
+      .section-title-v2ex {
+        border-bottom-color: #334155;
+      }
+
+      .section-badge {
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        margin-left: 8px;
+      }
+
+      .post-item {
+        padding: 0 0 22px 0;
+        margin: 0 0 22px 0;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .post-item-last {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 12px;
+      }
+
+      .post-title {
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.45;
+        color: #0f172a;
+        margin: 0 0 6px 0;
+        word-break: break-word;
+      }
+
+      .post-title a {
+        color: #0f172a;
+        text-decoration: none;
+      }
+
+      .post-index {
+        color: #94a3b8;
+        font-weight: 600;
+        margin-right: 6px;
+      }
+
+      .post-meta {
+        font-size: 12px;
+        line-height: 1.6;
+        color: #64748b;
+        margin: 0 0 12px 0;
+      }
+
+      .post-meta a {
+        color: #475569;
+        text-decoration: underline;
+      }
+
+      .meta-score {
+        color: #ea580c;
+        font-weight: 600;
+      }
+
+      .meta-tag {
+        background-color: #f1f5f9;
+        color: #475569;
+        border-radius: 4px;
+        padding: 1px 6px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .meta-sep {
+        color: #cbd5e1;
+        margin: 0 5px;
+      }
+
+      /* -------------------------------------
+         POST SUMMARY / BODY (Markdown HTML)
+      ------------------------------------- */
+      .post-summary {
+        background-color: #f8fafc;
+        border-left: 3px solid #cbd5e1;
+        border-radius: 0 6px 6px 0;
+        padding: 12px 16px;
+        color: #334155;
+        font-size: 14px;
+        line-height: 1.75;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+      }
+
+      .post-summary-hn {
+        border-left-color: #fb923c;
+      }
+
+      .post-summary h1,
+      .post-summary h2,
+      .post-summary h3,
+      .post-summary h4 {
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.5;
+        margin: 10px 0 6px 0;
+        text-align: left;
+      }
+
+      .post-summary p {
+        margin: 0 0 10px 0;
+        font-size: 14px;
+        line-height: 1.75;
+      }
+
+      .post-summary p:last-child,
+      .post-summary ul:last-child,
+      .post-summary ol:last-child,
+      .post-summary blockquote:last-child,
+      .post-summary pre:last-child {
+        margin-bottom: 0;
+      }
+
+      .post-summary ul,
+      .post-summary ol {
+        margin: 0 0 10px 0;
+        padding-left: 20px;
+      }
+
+      .post-summary li {
+        margin-bottom: 4px;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .post-summary blockquote {
+        margin: 8px 0 10px 0;
+        padding: 4px 12px;
+        border-left: 3px solid #94a3b8;
+        color: #475569;
+      }
+
+      .post-summary code {
+        background-color: #e2e8f0;
+        color: #0f172a;
+        padding: 1px 4px;
+        border-radius: 3px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+      }
+
+      .post-summary pre {
+        background-color: #1e293b;
+        color: #f8fafc;
+        padding: 10px 12px;
+        border-radius: 6px;
+        overflow-x: auto;
+        max-width: 100%;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+        line-height: 1.5;
+        margin: 8px 0 10px 0;
+      }
+
+      .post-summary pre code {
+        background-color: transparent;
+        color: inherit;
+        padding: 0;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+      }
+
+      .post-summary a {
+        color: #2563eb;
+        text-decoration: underline;
+      }
+
+      /* -------------------------------------
+         FOOTER
+      ------------------------------------- */
+      .footer {
+        padding: 18px 12px 6px 12px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .footer a {
+        color: #64748b;
+        text-decoration: underline;
+      }
+
+      /* -------------------------------------
+         RESPONSIVE
       ------------------------------------- */
       @media only screen and (max-width: 620px) {
-      table[class=body] h1 {
-      font-size: 28px !important;
-      margin-bottom: 10px !important;
+        .email-bg {
+          padding: 0 !important;
+        }
+        .card {
+          border-radius: 0 !important;
+          border-left: 0 !important;
+          border-right: 0 !important;
+        }
+        .header-cell {
+          padding: 18px 16px !important;
+        }
+        .section-cell {
+          padding: 18px 16px 6px 16px !important;
+        }
+        .post-title {
+          font-size: 16px !important;
+        }
+        .post-summary {
+          padding: 10px 12px !important;
+        }
       }
-      table[class=body] p,
-      table[class=body] ul,
-      table[class=body] ol,
-      table[class=body] td,
-      table[class=body] span,
-      table[class=body] a {
-      font-size: 16px !important;
-      }
-      table[class=body] .wrapper,
-      table[class=body] .article {
-      padding: 10px !important;
-      }
-      table[class=body] .content {
-      padding: 0 !important;
-      }
-      table[class=body] .container {
-      padding: 0 !important;
-      width: 100% !important;
-      }
-      table[class=body] .main {
-      border-left-width: 0 !important;
-      border-radius: 0 !important;
-      border-right-width: 0 !important;
-      }
-      table[class=body] .btn table {
-      width: 100% !important;
-      }
-      table[class=body] .btn a {
-      width: 100% !important;
-      }
-      table[class=body] .img-responsive {
-      height: auto !important;
-      max-width: 100% !important;
-      width: auto !important;
-      }
-      }
-
-      /* -------------------------------------
-      PRESERVE THESE STYLES IN THE HEAD
-      ------------------------------------- */
-      @media all {
-      .ExternalClass {
-      width: 100%;
-      }
-      .ExternalClass,
-      .ExternalClass p,
-      .ExternalClass span,
-      .ExternalClass font,
-      .ExternalClass td,
-      .ExternalClass div {
-      line-height: 100%;
-      }
-      .apple-link a {
-      color: inherit !important;
-      font-family: inherit !important;
-      font-size: inherit !important;
-      font-weight: inherit !important;
-      line-height: inherit !important;
-      text-decoration: none !important;
-      }
-      #MessageViewBody a {
-      color: inherit;
-      text-decoration: none;
-      font-size: inherit;
-      font-family: inherit;
-      font-weight: inherit;
-      line-height: inherit;
-      }
-      .btn-primary table td:hover {
-      background-color: #34495e !important;
-      }
-      .btn-primary a:hover {
-      background-color: #34495e !important;
-      border-color: #34495e !important;
-      }
-      }
-
     </style>
   </head>
-  <body class="">
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="body">
+  <body>
+    <span class="preheader"><%= title ? `${data_time} 摸鱼日报：${title}` : `摸鱼日报 ${data_time}` %></span>
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="email-bg">
       <tr>
-        <td>&nbsp;</td>
-        <td class="container">
-          <div class="content">
+        <td align="center">
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="container">
+            <tr>
+              <td>
+                <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="card">
+                  <!-- HEADER -->
+                  <tr>
+                    <td class="header-cell">
+                      <div class="brand">摸鱼日报</div>
+                      <div class="header-meta">
+                        <%= data_time %> · Hacker News <%= (hn_posts || []).length %> 篇 · V2EX <%= (v2ex_posts || []).length %> 篇
+                      </div>
+                      <div class="header-links">
+                        <a href="http://news.liujiacai.net/<%= data_time %>">网页版阅读</a>
+                        <span class="sep">|</span>
+                        <a href="__MOFISH_ISSUE_URL__">GitHub Issue</a>
+                        <% if ((hn_posts || []).length > 0) { %>
+                          <span class="sep">|</span>
+                          <a href="#hacker-news">Hacker News</a>
+                        <% } %>
+                        <% if ((v2ex_posts || []).length > 0) { %>
+                          <span class="sep">|</span>
+                          <a href="#v2ex">V2EX</a>
+                        <% } %>
+                      </div>
+                    </td>
+                  </tr>
 
-            <!-- START CENTERED WHITE CONTAINER -->
-            <table role="presentation" class="main">
-                <tr>
-                  <td class="wrapper align-center">
-                      This post is also available on the web as a <a href="__MOFISH_ISSUE_URL__">GitHub issue</a>.
-                  </td>
-                </tr>
-              <!-- START MAIN CONTENT AREA -->
-              <tr>
-                <td class="wrapper">
-                  <%- include('./mail_hackernews.ejs', {posts: hn_posts, git_sha: null}); %>
-                </td>
-              </tr>
-              <tr>
-                <td class="wrapper">
-                  <%- include('./mail_v2ex.ejs', {posts: v2ex_posts, git_sha: null}); %>
-                </td>
-              </tr>
+                  <!-- HACKER NEWS -->
+                  <% if ((hn_posts || []).length > 0) { %>
+                  <tr>
+                    <td class="section-cell" id="hacker-news">
+                      <%- include('./mail_hackernews.ejs', {posts: hn_posts, git_sha: null}); %>
+                    </td>
+                  </tr>
+                  <% } %>
 
-              <!-- END MAIN CONTENT AREA -->
-            </table>
-            <!-- END CENTERED WHITE CONTAINER -->
+                  <!-- V2EX -->
+                  <% if ((v2ex_posts || []).length > 0) { %>
+                  <tr>
+                    <td class="section-cell section-divider" id="v2ex">
+                      <%- include('./mail_v2ex.ejs', {posts: v2ex_posts, git_sha: null}); %>
+                    </td>
+                  </tr>
+                  <% } %>
+                </table>
+              </td>
+            </tr>
 
-            <!-- START FOOTER -->
-            <div class="footer">
-              <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td class="content-block">
-                    Built With ❤️ by <a href="https://github.com/<%- github_repo %>/tree/<%= github_sha %>"><%- github_repo %></a>.
-                  </td>
-                </tr>
-              </table>
-            </div>
-            <!-- END FOOTER -->
-
-          </div>
+            <!-- FOOTER -->
+            <tr>
+              <td class="footer">
+                Built with ❤️ by <a href="https://github.com/<%- github_repo %>/tree/<%= github_sha %>"><%- github_repo %></a>
+                · <a href="http://news.liujiacai.net">在线归档</a>
+              </td>
+            </tr>
+          </table>
         </td>
-        <td>&nbsp;</td>
       </tr>
     </table>
   </body>

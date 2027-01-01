@@ -1,34 +1,46 @@
+<h2 class="section-title section-title-hn">
+  Hacker News<span class="section-badge"><%= posts.length %> 篇</span>
+</h2>
+
 <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-<caption><h2>Hacker News</h2></caption>
-<%  for(let post of posts) { %>
-<tr>
+<% for (let i = 0; i < posts.length; i++) {
+  const post = posts[i];
+  const postUrl = post.url || `https://news.ycombinator.com/item?id=${post.id}`;
+  const isLast = i === posts.length - 1;
+%>
+  <tr>
     <td>
-     <details>
-    <summary>
-    <%= post.title %>
-    </summary>
-        <%- post.summary_html %>
-    </details>
-
-    <div class="footer">
-    <p>
-    <a href="<%- post.url %>"><%= post.hostname %></a> |
-    <%= post.score %> points by <a href="https://news.ycombinator.com/user?id=<%- post.by %>"><%= post.by %></a>
-    at <%= post.created %> |
-    <a href="https://news.ycombinator.com/item?id=<%= post.id %>"><%= post.descendants %> comments</a>
-    </p>
-    <hr/>
-    </div>
-
+      <div class="post-item<%= isLast ? ' post-item-last' : '' %>">
+        <div class="post-title">
+          <span class="post-index"><%= i + 1 %>.</span><a href="<%- postUrl %>"><%= post.title %></a>
+        </div>
+        <div class="post-meta">
+          <span class="meta-score">▲ <%= post.score %></span>
+          <span class="meta-sep">·</span>
+          <a href="https://news.ycombinator.com/item?id=<%= post.id %>"><%= post.descendants || 0 %> comments</a>
+          <% if (post.hostname) { %>
+            <span class="meta-sep">·</span>
+            <a href="<%- postUrl %>"><%= post.hostname %></a>
+          <% } %>
+          <span class="meta-sep">·</span>
+          by <a href="https://news.ycombinator.com/user?id=<%- post.by %>"><%= post.by %></a>
+          <% if (post.created) { %>
+            at <%= post.created %>
+          <% } %>
+        </div>
+        <% if (post.summary_html) { %>
+        <div class="post-summary post-summary-hn">
+          <%- post.summary_html %>
+        </div>
+        <% } %>
+      </div>
     </td>
-</tr>
-
-<%  }  %>
-
+  </tr>
+<% } %>
 </table>
 
 <% if (!!git_sha) { %>
-<center>
-Built With ❤️  by <a href="https://github.com/<%- github_repo %>/tree/<%= github_sha %>"><%- github_repo %></a>
-</center>
-<%  }  %>
+<div class="footer">
+  Built with ❤️ by <a href="https://github.com/<%- github_repo %>/tree/<%= github_sha %>"><%- github_repo %></a>
+</div>
+<% } %>

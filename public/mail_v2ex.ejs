@@ -1,29 +1,41 @@
+<h2 class="section-title section-title-v2ex">
+  V2EX<span class="section-badge"><%= posts.length %> 篇</span>
+</h2>
+
 <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-<caption><h2>V2EX</h2></caption>
-<%  for(let post of posts) { %>
-<tr>
+<% for (let i = 0; i < posts.length; i++) {
+  const post = posts[i];
+  const isLast = i === posts.length - 1;
+%>
+  <tr>
     <td>
-    <hr/>
-    <details>
-    <summary>
-    <strong><a href="<%- post.url %>"><%= post.title %></a></strong>
-    </summary>
-        <%- post.description %>
-    </details>
-    <div class="footer">
-    <p>
-    <%= post.replies %> comments by <a href="<%- post.author_url %>"><%= post.author %></a>
-    at <%= format_time(post.created_ts) %>
-    in <a href="<%- post.node_url %>"><%= post.node %></a>
-    </p>
-    </div>
+      <div class="post-item<%= isLast ? ' post-item-last' : '' %>">
+        <div class="post-title">
+          <span class="post-index"><%= i + 1 %>.</span><a href="<%- post.url %>"><%= post.title %></a>
+        </div>
+        <div class="post-meta">
+          <a class="meta-tag" href="<%- post.node_url %>"><%= post.node %></a>
+          <span class="meta-sep">·</span>
+          <span class="meta-score"><%= post.replies %> 回复</span>
+          <span class="meta-sep">·</span>
+          by <a href="<%- post.author_url %>"><%= post.author %></a>
+          <% if (typeof format_time === 'function' && post.created_ts) { %>
+            at <%= format_time(post.created_ts) %>
+          <% } %>
+        </div>
+        <% if (post.description) { %>
+        <div class="post-summary">
+          <%- post.description %>
+        </div>
+        <% } %>
+      </div>
     </td>
-</tr>
-<%  }  %>
+  </tr>
+<% } %>
 </table>
 
 <% if (!!git_sha) { %>
-<center>
-Built With ❤️  by <a href="https://github.com/<%- github_repo %>/tree/<%= github_sha %>"><%- github_repo %></a>
-</center>
-<%  }  %>
+<div class="footer">
+  Built with ❤️ by <a href="https://github.com/<%- github_repo %>/tree/<%= github_sha %>"><%- github_repo %></a>
+</div>
+<% } %>
