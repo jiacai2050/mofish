@@ -1,39 +1,11 @@
-require('../../dep');
 const ejs = require('ejs');
 const fs = require('fs');
-const { Query } = require('leancloud-storage');
 const moment = require('moment');
 const { Console } = require('console');
-const { POST_TABLE_NAME } = require('./common');
+const { queryV2exPosts } = require('../../db/client');
 
 async function fetch_post(start_ts, end_ts) {
-  let q = new Query(POST_TABLE_NAME);
-  q.limit(1000);
-  q.greaterThanOrEqualTo('created', start_ts);
-  q.lessThan('created', end_ts);
-  q.descending('replies');
-
-  let results = await q.find();
-  let posts = [];
-  for (let post of results) {
-    let o = {
-      id: post.get('id'),
-      node: post.get('node')['title'],
-      node_url: post.get('node')['url'],
-      node_image: post.get('node')['avatar_mini'],
-      description: post.get('content_rendered'),
-      url: post.get('url'),
-      replies: post.get('replies'),
-      // created_ts is used for date grouping, sorting, and display formatting.
-      created_ts: post.get('created'),
-      title: post.get('title'),
-      author: post.get('member')['username'],
-      author_url: post.get('member')['url'],
-      author_image: post.get('member')['avatar_mini'],
-    };
-    posts.push(o);
-  }
-  return posts;
+  return await queryV2exPosts(start_ts, end_ts, 1000);
 }
 
 async function main() {

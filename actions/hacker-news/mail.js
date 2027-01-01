@@ -1,24 +1,16 @@
-require("../../dep");
 const ejs = require("ejs");
 const fs = require("fs");
-const { Query } = require("leancloud-storage");
 const moment = require("moment");
 const { Console } = require("console");
-const { POST_TABLE_NAME, sleep } = require("./common");
+const { sleep } = require("./common");
+const { queryHNPosts } = require("../../db/client");
 const marked = require("marked");
 
 async function fetch_post(start_ts, end_ts) {
-  let q = new Query(POST_TABLE_NAME);
-  q.limit(50);
-  q.greaterThanOrEqualTo("time", start_ts);
-  q.lessThan("time", end_ts);
-  q.descending("score");
-
-  let results = (await q.find()) || [];
+  let results = (await queryHNPosts(start_ts, end_ts, 50)) || [];
   let posts = [];
-  for (let i=0;i<results.length;i++) {
-    const post = results[i];
-    const o = post.toJSON();
+  for (let i = 0; i < results.length; i++) {
+    const o = { ...results[i] };
     const url = get_post_url(o);
     const title = o['title'];
     console.log(`[${i+1}/${results.length}] Summarize for ${url}`);

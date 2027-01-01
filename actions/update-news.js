@@ -1,13 +1,11 @@
-require("../dep");
 const fs = require("fs");
 const moment = require("moment");
 const { argv } = require("yargs");
-const { Query } = require("leancloud-storage");
 const { JSDOM, VirtualConsole } = require("jsdom");
 const { Readability } = require("@mozilla/readability");
+const { queryHNPosts } = require("../db/client");
 
 const DATA_DIR = `${__dirname}/../data`;
-const POST_TABLE_NAME = "hackernews";
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36 Edg/148.0.0.0';
 
 const OPENAI_API_URL = process.env.OPENAI_API_URL || "https://api.openai.com/v1";
@@ -59,15 +57,9 @@ async function main() {
     }
     console.log(`Updated ${updated} summaries`);
   } else {
-    // Fetch posts from LeanCloud
-    let q = new Query(POST_TABLE_NAME);
-    q.limit(50);
-    q.greaterThanOrEqualTo("time", start_ts);
-    q.lessThan("time", end_ts);
-    q.descending("score");
-    const results = (await q.find()) || [];
-    posts = results.map((r) => r.toJSON());
-    console.log(`Fetched ${posts.length} posts from LeanCloud`);
+    // Fetch posts from Turso
+    posts = (await queryHNPosts(start_ts, end_ts, 50)) || [];
+    console.log(`Fetched ${posts.length} posts from Turso`);
 
     // Summarize each post
     for (let i = 0; i < posts.length; i++) {

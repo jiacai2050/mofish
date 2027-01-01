@@ -21,3 +21,23 @@ CREATE TABLE if NOT EXISTS hn_posts (
   text string, -- The comment, story or poll text. HTML.
   summary string
 );
+
+CREATE INDEX IF NOT EXISTS idx_hn_posts_time ON hn_posts(time);
+
+CREATE TABLE IF NOT EXISTS v2ex_posts (
+  auto_id integer PRIMARY KEY AUTOINCREMENT,
+  id integer UNIQUE,
+  url string,
+  title string,
+  description string,
+  replies integer,
+  created integer,
+  node string,
+  node_url string,
+  node_image string,
+  author string,
+  author_url string,
+  author_image string
+);
+
+CREATE INDEX IF NOT EXISTS idx_v2ex_posts_created ON v2ex_posts(created);

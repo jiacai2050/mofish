@@ -1,20 +1,7 @@
-require('../../dep');
-const { Object } = require('leancloud-storage');
-const { POST_TABLE_NAME } = require('./common')
-
-const Table = Object.extend(POST_TABLE_NAME);
+const { upsertHNPosts } = require('../../db/client');
 
 async function batch_save(posts) {
-  for (const post of posts) {
-    try {
-      let table = new Table();
-      table.set(post);
-      let ret = await table.save(null, {fetchWhenSave: true });
-      console.log(`id=${ret.get('id')}, title=${ret.get('title')}`);
-    } catch(e) {
-      console.error(`code = ${e.code}, message = ${e.message}`);
-    }
-  }
+  await upsertHNPosts(posts);
 }
 
 async function fetch_posts() {

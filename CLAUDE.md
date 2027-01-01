@@ -26,7 +26,7 @@ node db/turso.js
 
 ### Data Flow
 
-1. **Fetch** (`actions/hacker-news/fetch.js`): Cron-triggered GitHub Action fetches HN top/best stories via Firebase API, saves to LeanCloud
+1. **Fetch** (`actions/hacker-news/fetch.js`, `actions/v2ex/fetch.js`): Cron-triggered GitHub Actions fetch HN top/best stories and V2EX hot topics, and save them to Turso/libsql
 2. **Newsletter** (`actions/newsletter.js`): Reads posts for a given day, renders multiple output formats (HTML email, plain text, GitHub Issue, Telegram, Telegraph) using EJS templates in `public/`
 3. **Persist**: Posts are saved to `data/YYYY-MM-DD.json` (committed to repo) and to Turso/libsql database
 4. **Static Site** (`scripts/build-site.js`): Reads all `data/*.json`, generates `dist/` with index page, per-day pages (`dist/YYYY-MM-DD/index.html`), Atom feed, and search index

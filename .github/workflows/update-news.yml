@@ -34,9 +34,8 @@ jobs:
       - run: npm i
       - name: Update news data
         env:
-          LEANCLOUD_APP_ID: ${{ secrets.US_LEANCLOUD_APP_ID }}
-          LEANCLOUD_APP_KEY: ${{ secrets.US_LEANCLOUD_APP_KEY }}
-          LEANCLOUD_MASTER_KEY: ${{ secrets.US_LEANCLOUD_MASTER_KEY }}
+          TURSO_DB_URL: libsql://mofish-jiacai2050.aws-us-west-2.turso.io
+          TURSO_TOKEN: ${{ secrets.TURSO_TOKEN }}
         run: |
           args="--day ${{ github.event.inputs.day }}"
           if [ "${{ github.event.inputs.overwrite }}" = "true" ]; then
