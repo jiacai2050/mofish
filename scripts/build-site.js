@@ -37,13 +37,49 @@ function main() {
     .sort((a, b) => b[0].localeCompare(a[0]))
     .map(([key, days]) => ({ label: key, days: days.sort((a, b) => b.date.localeCompare(a.date)) }));
 
+  const yearMap = new Map();
+  for (const m of months) {
+    const year = m.label.slice(0, 4);
+    if (!yearMap.has(year)) {
+      yearMap.set(year, []);
+    }
+    yearMap.get(year).push(m);
+  }
+  const allYears = Array.from(yearMap.keys()).sort((a, b) => b.localeCompare(a));
+  const latestYear = allYears[0] || String(new Date().getFullYear());
+
   fs.copyFileSync(path.join(TEMPLATE_DIR, 'style.css'), path.join(DIST_DIR, 'style.css'));
   fs.copyFileSync(path.join(TEMPLATE_DIR, 'search.js'), path.join(DIST_DIR, 'search.js'));
   fs.writeFileSync(path.join(DIST_DIR, 'CNAME'), 'news.liujiacai.net\n');
 
-  const indexHtml = ejs.render(indexTemplate, { months });
+  // Render current (latest) year on index.html
+  const indexHtml = ejs.render(indexTemplate, {
+    months: yearMap.get(latestYear) || [],
+    currentYear: latestYear,
+    latestYear,
+    allYears,
+    isArchive: false,
+    basePath: '',
+  });
   fs.writeFileSync(path.join(DIST_DIR, 'index.html'), indexHtml);
-  console.log('Generated index.html');
+  console.log(`Generated index.html (${latestYear})`);
+
+  // Render previous years under archives/{year}/index.html
+  for (const year of allYears) {
+    if (year === latestYear) continue;
+    const archiveHtml = ejs.render(indexTemplate, {
+      months: yearMap.get(year) || [],
+      currentYear: year,
+      latestYear,
+      allYears,
+      isArchive: true,
+      basePath: '../../',
+    });
+    const archiveDir = path.join(DIST_DIR, 'archives', year);
+    if (!fs.existsSync(archiveDir)) fs.mkdirSync(archiveDir, { recursive: true });
+    fs.writeFileSync(path.join(archiveDir, 'index.html'), archiveHtml);
+    console.log(`Generated archives/${year}/index.html`);
+  }
 
   // Generate daily pages
   for (let i = 0; i < dates.length; i++) {

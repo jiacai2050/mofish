@@ -24,12 +24,46 @@ function write_site() {
   const format_time = (timestamp) => moment(timestamp * 1000).format('HH:mm:ss');
   const months = build_months(dates, dayMap);
 
+  const yearMap = new Map();
+  for (const m of months) {
+    const year = m.label.slice(0, 4);
+    if (!yearMap.has(year)) {
+      yearMap.set(year, []);
+    }
+    yearMap.get(year).push(m);
+  }
+  const allYears = Array.from(yearMap.keys()).sort((a, b) => b.localeCompare(a));
+  const latestYear = allYears[0] || String(new Date().getFullYear());
+
   fs.copyFileSync(path.join(__dirname, '..', 'templates', 'style.css'), path.join(DIST_DIR, 'style.css'));
   fs.copyFileSync(path.join(__dirname, '..', 'templates', 'search.js'), path.join(DIST_DIR, 'search.js'));
 
-  const indexHtml = ejs.render(indexTemplate, { months });
+  const indexHtml = ejs.render(indexTemplate, {
+    months: yearMap.get(latestYear) || [],
+    currentYear: latestYear,
+    latestYear,
+    allYears,
+    isArchive: false,
+    basePath: '',
+  });
   fs.writeFileSync(path.join(DIST_DIR, 'index.html'), indexHtml);
-  console.log('Generated v2ex index.html');
+  console.log(`Generated v2ex index.html (${latestYear})`);
+
+  for (const year of allYears) {
+    if (year === latestYear) continue;
+    const archiveHtml = ejs.render(indexTemplate, {
+      months: yearMap.get(year) || [],
+      currentYear: year,
+      latestYear,
+      allYears,
+      isArchive: true,
+      basePath: '../../',
+    });
+    const archiveDir = path.join(DIST_DIR, 'archives', year);
+    if (!fs.existsSync(archiveDir)) fs.mkdirSync(archiveDir, { recursive: true });
+    fs.writeFileSync(path.join(archiveDir, 'index.html'), archiveHtml);
+    console.log(`Generated v2ex/archives/${year}/index.html`);
+  }
 
   for (let i = 0; i < dates.length; i++) {
     const date = dates[i];

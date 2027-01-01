@@ -1,36 +1,85 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-channel="v2ex">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>每日精选 V2EX 热帖，方便快速浏览</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
-  <link rel="stylesheet" href="style.css">
-  <link rel="alternate" type="application/atom+xml" title="每日精选 V2EX 热帖" href="feed.xml">
+  <title><%= isArchive ? `${currentYear} 年归档 · 摸鱼日报 V2EX` : '摸鱼日报 · V2EX 每日热帖' %></title>
+  <script>
+    (function(){var t=localStorage.getItem('mofish-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);})();
+  </script>
+  <link rel="stylesheet" href="<%= basePath %>style.css">
+  <link rel="alternate" type="application/atom+xml" title="摸鱼日报 · V2EX 热帖" href="<%= basePath %>feed.xml">
 </head>
 <body>
-  <main class="container">
-    <p>每日精选 V2EX 热帖，方便快速浏览。 <a href="feed.xml">RSS</a> | <a href="/">Hacker News</a></p>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="<%= basePath %>../" class="site-brand">摸鱼日报</a>
+        <nav class="channel-switch" aria-label="频道切换">
+          <a href="<%= basePath %>../">Hacker News</a>
+          <a href="<%= basePath || './' %>" class="active">V2EX</a>
+        </nav>
+      </div>
+      <div class="header-actions">
+        <a href="<%= basePath %>feed.xml">RSS</a>
+        <a href="https://github.com/jiacai2050/mofish" target="_blank" rel="noopener">GitHub</a>
+        <button type="button" id="theme-toggle" class="theme-toggle">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="index-main">
+    <% const latestDay = !isArchive && months.length > 0 && months[0].days.length > 0 ? months[0].days[0] : null; %>
+    <div class="index-masthead">
+      <div class="index-intro">
+        <h1><%= isArchive ? `V2EX ${currentYear} 年归档` : 'V2EX 每日热帖' %></h1>
+        <p><%= isArchive ? `浏览 ${currentYear} 年全部 V2EX 每日热门讨论归档。` : `每日精选 V2EX 热门讨论，当前展示 ${currentYear} 年归档。` %></p>
+      </div>
+      <% if (latestDay) { %>
+      <a class="latest-cta" href="<%= basePath %><%= latestDay.date %>">阅读最新一期（<%= latestDay.date %>）&rarr;</a>
+      <% } else if (isArchive) { %>
+      <a class="latest-cta" href="<%= basePath || './' %>">返回 <%= latestYear %> 年最新 &rarr;</a>
+      <% } %>
+    </div>
+
     <div class="search-box">
-      <input type="search" id="search-input" placeholder="搜索帖子标题...">
+      <input type="search" id="search-input" data-base="<%= basePath %>" placeholder="按 / 键快速搜索 V2EX 全站历史热帖标题..." autocomplete="off">
       <ul id="search-results"></ul>
     </div>
+
     <% months.forEach(function(month) { %>
     <section class="month-section">
       <h2><%= month.label %></h2>
       <ul class="day-list">
         <% month.days.forEach(function(day) { %>
         <li>
-          <a href="<%= day.date %>"><span class="day-date"><%= day.date %></span><span class="day-top1"><%= day.top1 || '-' %></span></a>
+          <a href="<%= basePath %><%= day.date %>">
+            <span class="day-date"><%= day.date %></span>
+            <span class="day-top1"><%= day.top1 || '-' %></span>
+            <span class="day-count"><%= day.count %> 篇</span>
+          </a>
         </li>
         <% }); %>
       </ul>
     </section>
     <% }); %>
-    <footer>
-      <p><small>数据来源: <a href="https://www.v2ex.com">V2EX</a> | <a href="https://github.com/jiacai2050/mofish">GitHub</a> | <a href="feed.xml">Feed</a></small></p>
+
+    <% if (allYears && allYears.length > 1) { %>
+    <nav class="archive-nav" aria-label="年份归档">
+      <span class="archive-nav-label">年份归档</span>
+      <% allYears.forEach(function(y) {
+        const href = y === latestYear ? (basePath || './') : (basePath + 'archives/' + y);
+      %>
+      <a href="<%= href %>" class="<%= y === currentYear ? 'active' : '' %>"><%= y %></a>
+      <% }); %>
+    </nav>
+    <% } %>
+
+    <footer class="site-footer">
+      <span>By <a href="https://jiacai2050.github.io/" target="_blank" rel="noopener">Jiacai Liu</a> · <a href="https://github.com/jiacai2050/mofish" target="_blank" rel="noopener">GitHub</a> · <a href="<%= basePath %>feed.xml">Atom Feed</a></span>
     </footer>
   </main>
-  <script src="search.js"></script>
+
+  <script src="<%= basePath %>search.js"></script>
 </body>
 </html>

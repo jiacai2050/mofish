@@ -1,60 +1,96 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-channel="v2ex">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= date %> - V2EX</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <title><%= date %> · 摸鱼日报 V2EX</title>
+  <script>
+    (function(){var t=localStorage.getItem('mofish-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);})();
+  </script>
   <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" type="application/atom+xml" title="摸鱼日报 · V2EX 热帖" href="../feed.xml">
 </head>
 <body>
-  <main class="container">
-    <nav class="toc">
+  <div class="read-progress" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="../../" class="site-brand">摸鱼日报</a>
+        <nav class="channel-switch" aria-label="频道切换">
+          <a href="../../">Hacker News</a>
+          <a href="../" class="active">V2EX</a>
+        </nav>
+      </div>
+      <div class="header-actions">
+        <a href="../feed.xml">RSS</a>
+        <a href="https://github.com/jiacai2050/mofish" target="_blank" rel="noopener">GitHub</a>
+        <button type="button" id="theme-toggle" class="theme-toggle">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="day-layout">
+    <main class="day-main">
+      <nav class="nav-links" aria-label="日期导航">
+        <% if (prev) { %><a href="../<%= prev %>">&larr; <%= prev %></a><% } else { %><span></span><% } %>
+        <a href="../">返回归档</a>
+        <% if (next) { %><a href="../<%= next %>"><%= next %> &rarr;</a><% } else { %><span></span><% } %>
+      </nav>
+
+      <header class="day-header">
+        <h1><%= date %></h1>
+        <p class="day-subtitle">V2EX 热帖 · 共 <%= posts.length %> 篇</p>
+      </header>
+
+      <% posts.forEach(function(post, idx) {
+        const postUrl = post.url || ('https://www.v2ex.com/t/' + post.id);
+      %>
+      <article class="post" id="post-<%= idx %>">
+        <h2 class="post-title">
+          <span class="post-index"><%= idx + 1 %>.</span><a href="<%= postUrl %>" target="_blank" rel="noopener"><%= post.title %></a>
+        </h2>
+        <div class="post-meta">
+          <% if (post.replies != null) { %><span class="meta-score"><%= post.replies %> 回复</span><% } %>
+          <% if (post.node) { %>
+            <span class="meta-sep">·</span>
+            <a href="<%= post.node_url %>" target="_blank" rel="noopener"><%= post.node %></a>
+          <% } %>
+          <% if (post.author) { %>
+            <span class="meta-sep">·</span>
+            <a href="<%= post.author_url %>" target="_blank" rel="noopener">by <%= post.author %></a>
+          <% } %>
+          <% if (post.created_ts) { %>
+            <span class="meta-sep">·</span>
+            <span><%= format_time(post.created_ts) %></span>
+          <% } %>
+        </div>
+        <% if (post.description) { %>
+        <div class="post-summary"><%- post.description %></div>
+        <% } %>
+      </article>
+      <% }); %>
+
+      <nav class="nav-links nav-links-bottom" aria-label="底部日期导航">
+        <% if (prev) { %><a href="../<%= prev %>">&larr; <%= prev %></a><% } else { %><span></span><% } %>
+        <a href="#">回到顶部</a>
+        <% if (next) { %><a href="../<%= next %>"><%= next %> &rarr;</a><% } else { %><span></span><% } %>
+      </nav>
+
+      <footer class="site-footer">
+        <span>By <a href="https://jiacai2050.github.io/" target="_blank" rel="noopener">Jiacai Liu</a> · <a href="https://github.com/jiacai2050/mofish" target="_blank" rel="noopener">GitHub</a> · <a href="../feed.xml">Atom Feed</a></span>
+      </footer>
+    </main>
+
+    <aside class="toc" aria-label="目录">
+      <div class="toc-heading">今日目录</div>
       <ol>
         <% posts.forEach(function(post, idx) { %>
         <li><a href="#post-<%= idx %>"><%= post.title %></a></li>
         <% }); %>
       </ol>
-    </nav>
+    </aside>
+  </div>
 
-    <div class="content">
-      <nav class="nav-links">
-        <% if (prev) { %><a href="../<%= prev %>">&larr; <%= prev %></a><% } else { %><span></span><% } %>
-        <a href="../">首页</a>
-        <% if (next) { %><a href="../<%= next %>"><%= next %> &rarr;</a><% } else { %><span></span><% } %>
-      </nav>
-
-      <h1><%= date %></h1>
-      <p><%= posts.length %> 篇热帖</p>
-      <% posts.forEach(function(post, idx) { %>
-      <article class="post" id="post-<%= idx %>">
-        <details open>
-          <summary>
-            <strong><%= idx + 1 %>. <%= post.title %></strong>
-            <span class="post-meta">
-              <% if (post.replies != null) { %><a href="<%= post.url %>" target="_blank" rel="noopener"><%= post.replies %> replies</a><% } %>
-              <% if (post.author) { %> | by <%= post.author %><% } %>
-              <% if (post.node) { %> | in <a href="<%= post.node_url %>" target="_blank" rel="noopener"><%= post.node %></a><% } %>
-              <% if (post.created_ts) { %> | <%= format_time(post.created_ts) %><% } %>
-            </span>
-          </summary>
-          <% if (post.description) { %>
-          <div class="post-summary"><%- post.description %></div>
-          <% } %>
-        </details>
-      </article>
-      <% }); %>
-
-      <nav class="nav-links">
-        <% if (prev) { %><a href="../<%= prev %>">&larr; <%= prev %></a><% } else { %><span></span><% } %>
-        <a href="../">首页</a>
-        <% if (next) { %><a href="../<%= next %>"><%= next %> &rarr;</a><% } else { %><span></span><% } %>
-      </nav>
-
-      <footer>
-        <p><small><a href="https://github.com/jiacai2050/mofish">GitHub</a></small></p>
-      </footer>
-    </div>
-  </main>
+  <script src="../search.js"></script>
 </body>
 </html>
