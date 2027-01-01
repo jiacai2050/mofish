@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-channel="hn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关于 · Tech Digest</title>
+  <meta name="description" content="关于 Tech Digest：每日精选 Hacker News 与 V2EX 热帖并附 AI 中文摘要，提供日报、每周精选与多渠道订阅。">
+  <link rel="canonical" href="<%= siteUrl %>/about/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tech Digest">
+  <meta property="og:title" content="关于 · Tech Digest">
+  <meta property="og:description" content="每日精选 Hacker News 与 V2EX 热帖并附 AI 中文摘要，提供日报、每周精选与多渠道订阅。">
+  <meta property="og:url" content="<%= siteUrl %>/about/">
+  <script>
+    (function(){var t=localStorage.getItem('tech-digest-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);})();
+  </script>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" type="application/atom+xml" title="Tech Digest · Hacker News 日报" href="../feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="Tech Digest · Hacker News 周报" href="../weekly/feed.xml">
+</head>
+<body data-page="about">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="../" class="site-brand">Tech Digest</a>
+        <nav class="channel-switch" aria-label="频道切换">
+          <a href="../">Hacker News</a>
+          <a href="../weekly/">周报</a>
+          <a href="../v2ex/">V2EX</a>
+          <a href="../archives/">归档</a>
+        </nav>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="search-trigger" class="header-btn" data-base="../" aria-label="搜索全站热帖">搜索 <kbd>/</kbd></button>
+        <button type="button" id="subscribe-trigger" class="header-btn header-btn-accent">订阅</button>
+        <a href="./" class="header-hide-sm header-link-active">关于</a>
+        <a href="https://github.com/jiacai2050/tech-digest" target="_blank" rel="noopener" class="header-hide-sm">GitHub</a>
+        <button type="button" id="theme-toggle" class="theme-toggle">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="about-main">
+    <header class="index-masthead">
+      <div class="index-intro">
+        <h1>关于 Tech Digest</h1>
+        <p>面向中文开发者的技术社区每日文摘：自动追踪 Hacker News 与 V2EX 高热讨论，配合 AI 中文摘要，帮你用几分钟看清每天的技术风向。</p>
+      </div>
+      <a class="latest-cta" href="../">阅读最新一期 &rarr;</a>
+    </header>
+
+    <section class="about-stats" aria-label="归档统计">
+      <div class="stat-item">
+        <strong><%= stats.days %></strong>
+        <span>累计归档天数</span>
+      </div>
+      <div class="stat-item">
+        <strong><%= stats.weeks %></strong>
+        <span>每周精选期数</span>
+      </div>
+      <div class="stat-item">
+        <strong><%= stats.posts.toLocaleString('en-US') %></strong>
+        <span>收录 HN 热帖</span>
+      </div>
+      <div class="stat-item">
+        <strong><%= stats.firstDate.slice(0, 4) %>–<%= stats.latestDate.slice(0, 4) %></strong>
+        <span>持续运行年份</span>
+      </div>
+    </section>
+
+    <section class="about-section">
+      <h2>筛选与更新规则</h2>
+      <ul class="about-list">
+        <li><strong>Hacker News 抓取</strong>：每 12 小时自动抓取 <code>topstories</code> 与 <code>beststories</code>，仅保留分数大于 100 的高热讨论。</li>
+        <li><strong>V2EX 抓取与分类</strong>：每 4 小时抓取 V2EX 热门话题，并按节点自动区分为「技术与创造」与「生活与闲聊」，默认聚焦技术讨论。</li>
+        <li><strong>每日汇总</strong>：每天 <code>00:02 UTC</code>（北京时间 08:02）通过 GitHub Actions 汇总昨日数据、生成 AI 中文摘要，并同步更新静态站与各订阅渠道。</li>
+        <li><strong>每周精选</strong>：按 ISO 周自动聚合过去 7 天 Hacker News 最高分 Top 20（跨天去重），并提供独立的周报 RSS，适合低频深度阅读。</li>
+      </ul>
+    </section>
+
+    <section class="about-section">
+      <h2>订阅方式</h2>
+      <ul class="subscribe-list">
+        <li>
+          <a href="../weekly/feed.xml" target="_blank" rel="noopener">
+            <strong>每周精选 Atom RSS</strong>
+            <span>每周一期 Top 20 高分热帖，低噪音推荐</span>
+          </a>
+        </li>
+        <li>
+          <a href="../feed.xml" target="_blank" rel="noopener">
+            <strong>Hacker News 日报 RSS</strong>
+            <span>每日精选高分热帖 + AI 中文摘要</span>
+          </a>
+        </li>
+        <li>
+          <a href="../v2ex/feed.xml" target="_blank" rel="noopener">
+            <strong>V2EX 日报 RSS</strong>
+            <span>每日 V2EX 热门讨论汇总</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://t.me/+XVM4rZ_fH5xkZjhl" target="_blank" rel="noopener">
+            <strong>Telegram 频道</strong>
+            <span>每日自动推送到 Telegram</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://groups.google.com/g/mo-fish" target="_blank" rel="noopener">
+            <strong>Google Groups 邮件订阅</strong>
+            <span>每日邮件直达收件箱</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/jiacai2050/tech-digest/labels/posts" target="_blank" rel="noopener">
+            <strong>GitHub Issues</strong>
+            <span>Watch 仓库即可在 GitHub 收到每日更新</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="about-section">
+      <h2>开源与维护</h2>
+      <p>
+        Tech Digest 以 MIT 协议开源在 <a href="https://github.com/jiacai2050/tech-digest" target="_blank" rel="noopener">GitHub</a>，由 <a href="https://jiacai2050.github.io/" target="_blank" rel="noopener">Jiacai Liu</a> 维护。数据采用 Turso（libSQL）+ Git 仓库按天 JSON 归档，前端为纯静态站点托管于 GitHub Pages，零追踪、无广告。
+      </p>
+      <p>
+        如果你有新数据源建议或改进想法，欢迎直接提 <a href="https://github.com/jiacai2050/tech-digest/issues" target="_blank" rel="noopener">Issue</a>，也可以访问作者的 <a href="https://liujiacai.net" target="_blank" rel="noopener">技术博客</a>。
+      </p>
+    </section>
+
+    <footer class="site-footer">
+      <span>&copy; 2019-<%= new Date().getFullYear() %> <a href="https://jiacai2050.github.io/" target="_blank" rel="noopener">Jiacai Liu</a> · <a href="./">关于</a></span>
+    </footer>
+  </main>
+
+  <!-- Global Search Modal -->
+  <div id="search-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog modal-search" role="dialog" aria-modal="true" aria-label="搜索历史热帖">
+      <div class="modal-search-bar">
+        <input type="search" id="modal-search-input" data-base="../" placeholder="搜索全站历史热帖标题或域名（支持空格多关键词）..." autocomplete="off">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">ESC</button>
+      </div>
+      <ul id="modal-search-results" class="modal-search-results"></ul>
+    </div>
+  </div>
+
+  <!-- Subscribe Modal -->
+  <div id="subscribe-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="subscribe-title">
+      <div class="modal-head">
+        <h2 id="subscribe-title">订阅 Tech Digest</h2>
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">&times;</button>
+      </div>
+      <p class="modal-desc">每日 00:02 UTC 自动更新，选择你习惯的阅读方式：</p>
+      <ul class="subscribe-list">
+        <li>
+          <a href="../weekly/feed.xml" target="_blank" rel="noopener">
+            <strong>每周精选 Atom RSS</strong>
+            <span>每周一期 Top 20 高分热帖，低噪音推荐</span>
+          </a>
+        </li>
+        <li>
+          <a href="../feed.xml" target="_blank" rel="noopener">
+            <strong>Hacker News 日报 RSS</strong>
+            <span>每日精选高分热帖 + AI 中文摘要</span>
+          </a>
+        </li>
+        <li>
+          <a href="../v2ex/feed.xml" target="_blank" rel="noopener">
+            <strong>V2EX 日报 RSS</strong>
+            <span>每日 V2EX 热门讨论汇总</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://t.me/+XVM4rZ_fH5xkZjhl" target="_blank" rel="noopener">
+            <strong>Telegram 频道</strong>
+            <span>每日自动推送到 Telegram</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://groups.google.com/g/mo-fish" target="_blank" rel="noopener">
+            <strong>Google Groups 邮件订阅</strong>
+            <span>每日邮件直达收件箱</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/jiacai2050/tech-digest/labels/posts" target="_blank" rel="noopener">
+            <strong>GitHub Issues</strong>
+            <span>Watch 仓库即可在 GitHub 收到每日更新</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="../search.js"></script>
+</body>
+</html>

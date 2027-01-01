@@ -3,49 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= isArchive ? `${currentYear} 年归档 · Tech Digest` : 'Tech Digest · 每日精选 Hacker News 热帖摘要' %></title>
+  <%
+    const pageTitle = `${currentYear} 年归档 · Tech Digest`;
+    const pageDesc = `浏览 ${currentYear} 年全部 Hacker News 每日精选热帖与 AI 中文摘要归档。`;
+  %>
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= pageDesc %>">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tech Digest">
+  <meta property="og:title" content="<%= pageTitle %>">
+  <meta property="og:description" content="<%= pageDesc %>">
   <script>
     (function(){var t=localStorage.getItem('tech-digest-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);})();
   </script>
   <link rel="stylesheet" href="<%= basePath %>style.css">
-  <link rel="alternate" type="application/atom+xml" title="Tech Digest · Hacker News" href="<%= basePath %>feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="Tech Digest · Hacker News 日报" href="<%= basePath %>feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="Tech Digest · Hacker News 周报" href="<%= basePath %>weekly/feed.xml">
 </head>
-<body>
+<body data-page="archive">
   <header class="site-header">
     <div class="header-inner">
       <div class="header-left">
         <a href="<%= basePath || './' %>" class="site-brand">Tech Digest</a>
         <nav class="channel-switch" aria-label="频道切换">
-          <a href="<%= basePath || './' %>" class="active">Hacker News</a>
+          <a href="<%= basePath || './' %>">Hacker News</a>
+          <a href="<%= basePath %>weekly/">周报</a>
           <a href="<%= basePath %>v2ex/">V2EX</a>
+          <a href="<%= basePath %>archives/" class="active">归档</a>
         </nav>
       </div>
       <div class="header-actions">
-        <a href="<%= basePath %>feed.xml">RSS</a>
-        <a href="https://github.com/jiacai2050/tech-digest" target="_blank" rel="noopener">GitHub</a>
+        <button type="button" id="subscribe-trigger" class="header-btn header-btn-accent">订阅</button>
+        <a href="<%= basePath %>about/" class="header-hide-sm">关于</a>
+        <a href="https://github.com/jiacai2050/tech-digest" target="_blank" rel="noopener" class="header-hide-sm">GitHub</a>
         <button type="button" id="theme-toggle" class="theme-toggle">深色</button>
       </div>
     </div>
   </header>
 
   <main class="index-main">
-    <% const latestDay = !isArchive && months.length > 0 && months[0].days.length > 0 ? (months[0].days.find(d => d.count > 0) || months[0].days[0]) : null; %>
     <div class="index-masthead">
       <div class="index-intro">
-        <h1><%= isArchive ? `Hacker News ${currentYear} 年归档` : 'Hacker News 每日热帖' %></h1>
-        <p><%= isArchive ? `浏览 ${currentYear} 年全部 Hacker News 每日精选热帖与 AI 中文摘要。` : `每日精选高分热帖并附 AI 中文摘要，当前展示 ${currentYear} 年归档。` %></p>
+        <h1>Hacker News <%= currentYear %> 年归档</h1>
+        <p>浏览 <%= currentYear %> 年全部 Hacker News 每日精选热帖与 AI 中文摘要。</p>
       </div>
-      <% if (latestDay) { %>
-      <a class="latest-cta" href="<%= basePath %><%= latestDay.date %>">阅读最新一期（<%= latestDay.date %>）&rarr;</a>
-      <% } else if (isArchive) { %>
-      <a class="latest-cta" href="<%= basePath || './' %>">返回 <%= latestYear %> 年最新 &rarr;</a>
-      <% } %>
+      <a class="latest-cta" href="<%= basePath || './' %>">阅读最新一期 &rarr;</a>
     </div>
 
     <div class="search-box">
-      <input type="search" id="search-input" data-base="<%= basePath %>" placeholder="按 / 键快速搜索全站历史帖子标题（支持空格多关键词）..." autocomplete="off">
+      <input type="search" id="search-input" data-base="<%= basePath %>" placeholder="按 / 键快速搜索全站历史帖子标题或域名（支持空格多关键词）..." autocomplete="off">
       <ul id="search-results"></ul>
     </div>
+
+    <% if (allYears && allYears.length > 1) { %>
+    <nav class="archive-nav archive-nav-top" aria-label="年份归档">
+      <span class="archive-nav-label">年份</span>
+      <% allYears.forEach(function(y) {
+        const href = basePath + 'archives/' + y + '/';
+      %>
+      <a href="<%= href %>" class="<%= y === currentYear ? 'active' : '' %>"><%= y %></a>
+      <% }); %>
+    </nav>
+    <% } %>
 
     <% months.forEach(function(month) { %>
     <section class="month-section">
@@ -54,7 +73,7 @@
         <% month.days.forEach(function(day) { %>
         <li>
           <% if (day.count > 0) { %>
-          <a href="<%= basePath %><%= day.date %>">
+          <a href="<%= basePath %><%= day.date %>/">
             <span class="day-date"><%= day.date %></span>
             <span class="day-top1"><%= day.top1 %></span>
             <span class="day-count"><%= day.count %> 篇</span>
@@ -72,21 +91,59 @@
     </section>
     <% }); %>
 
-    <% if (allYears && allYears.length > 1) { %>
-    <nav class="archive-nav" aria-label="年份归档">
-      <span class="archive-nav-label">年份归档</span>
-      <% allYears.forEach(function(y) {
-        const href = y === latestYear ? (basePath || './') : (basePath + 'archives/' + y);
-      %>
-      <a href="<%= href %>" class="<%= y === currentYear ? 'active' : '' %>"><%= y %></a>
-      <% }); %>
-    </nav>
-    <% } %>
-
     <footer class="site-footer">
-      <span>&copy; 2019-<%= new Date().getFullYear() %> <a href="https://jiacai2050.github.io/" target="_blank" rel="noopener">Jiacai Liu</a> · <a href="https://github.com/jiacai2050/tech-digest" target="_blank" rel="noopener">GitHub</a> · <a href="<%= basePath %>feed.xml">Atom Feed</a></span>
+      <span>&copy; 2019-<%= new Date().getFullYear() %> <a href="https://jiacai2050.github.io/" target="_blank" rel="noopener">Jiacai Liu</a> · <a href="<%= basePath %>about/">关于</a></span>
     </footer>
   </main>
+
+  <!-- Subscribe Modal -->
+  <div id="subscribe-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="subscribe-title">
+      <div class="modal-head">
+        <h2 id="subscribe-title">订阅 Tech Digest</h2>
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">&times;</button>
+      </div>
+      <p class="modal-desc">每日 00:02 UTC 自动更新，选择你习惯的阅读方式：</p>
+      <ul class="subscribe-list">
+        <li>
+          <a href="<%= basePath %>weekly/feed.xml" target="_blank" rel="noopener">
+            <strong>每周精选 Atom RSS</strong>
+            <span>每周一期 Top 20 高分热帖，低噪音推荐</span>
+          </a>
+        </li>
+        <li>
+          <a href="<%= basePath %>feed.xml" target="_blank" rel="noopener">
+            <strong>Hacker News 日报 RSS</strong>
+            <span>每日精选高分热帖 + AI 中文摘要</span>
+          </a>
+        </li>
+        <li>
+          <a href="<%= basePath %>v2ex/feed.xml" target="_blank" rel="noopener">
+            <strong>V2EX 日报 RSS</strong>
+            <span>每日 V2EX 热门讨论汇总</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://t.me/+XVM4rZ_fH5xkZjhl" target="_blank" rel="noopener">
+            <strong>Telegram 频道</strong>
+            <span>每日自动推送到 Telegram</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://groups.google.com/g/mo-fish" target="_blank" rel="noopener">
+            <strong>Google Groups 邮件订阅</strong>
+            <span>每日邮件直达收件箱</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/jiacai2050/tech-digest/labels/posts" target="_blank" rel="noopener">
+            <strong>GitHub Issues</strong>
+            <span>Watch 仓库即可在 GitHub 收到每日更新</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
 
   <script src="<%= basePath %>search.js"></script>
 </body>

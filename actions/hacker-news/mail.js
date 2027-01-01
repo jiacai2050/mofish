@@ -14,7 +14,7 @@ async function fetch_post(start_ts, end_ts) {
     const url = get_post_url(o);
     const title = o['title'];
     console.log(`[${i+1}/${results.length}] Summarize for ${url}`);
-    o["summary"] = (await get_summary(url, title)) || url;
+    o["summary"] = (await get_summary(url, title)) || "";
     add_extra_fields(o);
     posts.push(o);
   }

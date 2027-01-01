@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-channel="hn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <%
+    const pageTitle = isLatest
+      ? `每周精选 (${week.key}) · Tech Digest`
+      : `${week.key} 每周精选 · Tech Digest`;
+    const topTitle = posts.length > 0 ? posts[0].title : 'Hacker News 每周精选';
+    const pageDesc = `${week.key} (${week.startDate} ~ ${week.endDate}) Hacker News 一周高分 Top ${posts.length} 精选，共筛选自 ${week.totalCount} 篇热帖。头号热帖：${topTitle}`;
+    const canonicalUrl = isLatest ? `${siteUrl}/weekly/` : `${siteUrl}/weekly/${week.key}/`;
+  %>
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= pageDesc %>">
+  <link rel="canonical" href="<%= canonicalUrl %>">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tech Digest">
+  <meta property="og:title" content="<%= pageTitle %>">
+  <meta property="og:description" content="<%= pageDesc %>">
+  <meta property="og:url" content="<%= canonicalUrl %>">
+  <script>
+    (function(){var t=localStorage.getItem('tech-digest-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);})();
+  </script>
+  <link rel="stylesheet" href="<%= basePath %>style.css">
+  <link rel="alternate" type="application/atom+xml" title="Tech Digest · Hacker News 周报" href="<%= basePath %>weekly/feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="Tech Digest · Hacker News 日报" href="<%= basePath %>feed.xml">
+</head>
+<body data-page="day" data-storage-channel="hn">
+  <div class="read-progress" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="<%= basePath || './' %>" class="site-brand">Tech Digest</a>
+        <nav class="channel-switch" aria-label="频道切换">
+          <a href="<%= basePath || './' %>">Hacker News</a>
+          <a href="<%= basePath %>weekly/" class="active">周报</a>
+          <a href="<%= basePath %>v2ex/">V2EX</a>
+          <a href="<%= basePath %>archives/">归档</a>
+        </nav>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="search-trigger" class="header-btn" data-base="<%= basePath %>" aria-label="搜索全站热帖">搜索 <kbd>/</kbd></button>
+        <button type="button" id="subscribe-trigger" class="header-btn header-btn-accent">订阅</button>
+        <a href="<%= basePath %>about/" class="header-hide-sm">关于</a>
+        <a href="https://github.com/jiacai2050/tech-digest" target="_blank" rel="noopener" class="header-hide-sm">GitHub</a>
+        <button type="button" id="theme-toggle" class="theme-toggle">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="day-layout">
+    <main class="day-main">
+      <nav class="nav-links" aria-label="周报导航">
+        <% if (prev) { %><a href="<%= basePath %>weekly/<%= prev %>/">&larr; <%= prev %></a><% } else { %><span></span><% } %>
+        <a href="<%= basePath %>">返回日报</a>
+        <% if (next) { %><a href="<%= basePath %>weekly/<%= next %>/"><%= next %> &rarr;</a><% } else { %><span></span><% } %>
+      </nav>
+
+      <header class="day-header">
+        <span class="issue-badge">每周精选 · Top <%= posts.length %></span>
+        <h1><%= week.key %></h1>
+        <p class="day-subtitle"><%= week.startDate %> ~ <%= week.endDate %> · 精选自本周 <%= week.totalCount %> 篇 Hacker News 热帖</p>
+
+        <div class="reader-toolbar" role="toolbar" aria-label="阅读工具栏">
+          <div class="toolbar-group">
+            <button type="button" class="tool-btn" id="toggle-all-summaries" data-expanded="false">全部展开</button>
+          </div>
+          <a class="tool-btn tool-btn-subtle" href="<%= basePath %>weekly/feed.xml">订阅周报 RSS</a>
+        </div>
+      </header>
+
+      <% posts.forEach(function(post, idx) {
+        const postUrl = post.url || ('https://news.ycombinator.com/item?id=' + post.id);
+        const discussUrl = 'https://news.ycombinator.com/item?id=' + post.id;
+        const defaultExpanded = idx < 5 || !post.hasLongSummary;
+      %>
+      <article
+        class="post<%= defaultExpanded ? '' : ' is-collapsed' %>"
+        id="post-<%= idx %>"
+        data-post-url="<%= postUrl %>"
+        data-discuss-url="<%= discussUrl %>"
+      >
+        <h2 class="post-title">
+          <span class="post-index"><%= idx + 1 %>.</span><a href="<%= postUrl %>" target="_blank" rel="noopener" class="post-link"><%= post.title %></a>
+        </h2>
+        <div class="post-meta">
+          <% if (post.score != null) { %><span class="meta-score">▲ <%= post.score %></span><% } %>
+          <% if (post.descendants != null) { %>
+            <span class="meta-sep">·</span>
+            <a href="<%= discussUrl %>" target="_blank" rel="noopener" class="post-discuss-link"><%= post.descendants %> comments</a>
+          <% } %>
+          <% if (post.hostname) { %>
+            <span class="meta-sep">·</span>
+            <a href="<%= postUrl %>" target="_blank" rel="noopener"><%= post.hostname %></a>
+          <% } %>
+          <% if (post.sourceDate) { %>
+            <span class="meta-sep">·</span>
+            <a href="<%= basePath %><%= post.sourceDate %>/"><%= post.sourceDate %></a>
+          <% } %>
+        </div>
+
+        <% if (post.summaryHtml) { %>
+        <div class="post-summary-wrap">
+          <% if (post.hasLongSummary && post.summaryPreview) { %>
+          <p class="post-preview"><%= post.summaryPreview %></p>
+          <% } %>
+          <div class="post-summary"><%- post.summaryHtml %></div>
+          <% if (post.hasLongSummary) { %>
+          <button type="button" class="summary-toggle" data-action="toggle-summary" aria-expanded="<%= defaultExpanded ? 'true' : 'false' %>">
+            <%= defaultExpanded ? '收起摘要' : '展开完整摘要' %>
+          </button>
+          <% } %>
+        </div>
+        <% } %>
+      </article>
+      <% }); %>
+
+      <nav class="nav-links nav-links-bottom" aria-label="底部周报导航">
+        <% if (prev) { %><a href="<%= basePath %>weekly/<%= prev %>/">&larr; <%= prev %></a><% } else { %><span></span><% } %>
+        <a href="#">回到顶部</a>
+        <% if (next) { %><a href="<%= basePath %>weekly/<%= next %>/"><%= next %> &rarr;</a><% } else { %><span></span><% } %>
+      </nav>
+
+      <footer class="site-footer">
+        <span>&copy; 2019-<%= new Date().getFullYear() %> <a href="https://jiacai2050.github.io/" target="_blank" rel="noopener">Jiacai Liu</a> · <a href="<%= basePath %>about/">关于</a></span>
+      </footer>
+    </main>
+
+    <aside class="toc" aria-label="周报导航与目录">
+      <div class="toc-heading">近期周报</div>
+      <div class="week-pills">
+        <% recentWeeks.forEach(function(w) { %>
+        <a href="<%= basePath %>weekly/<%= w.key %>/" class="week-pill<%= w.key === week.key ? ' active' : '' %>"><%= w.key %></a>
+        <% }); %>
+      </div>
+      <div class="toc-heading" style="margin-top: 1.25rem;">本期目录</div>
+      <ol>
+        <% posts.forEach(function(post, idx) { %>
+        <li data-toc-for="post-<%= idx %>"><a href="#post-<%= idx %>"><%= post.title %></a></li>
+        <% }); %>
+      </ol>
+    </aside>
+  </div>
+
+  <!-- Global Search Modal -->
+  <div id="search-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog modal-search" role="dialog" aria-modal="true" aria-label="搜索历史热帖">
+      <div class="modal-search-bar">
+        <input type="search" id="modal-search-input" data-base="<%= basePath %>" placeholder="搜索全站历史热帖标题或域名（支持空格多关键词）..." autocomplete="off">
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">ESC</button>
+      </div>
+      <ul id="modal-search-results" class="modal-search-results"></ul>
+    </div>
+  </div>
+
+  <!-- Subscribe Modal -->
+  <div id="subscribe-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="subscribe-title">
+      <div class="modal-head">
+        <h2 id="subscribe-title">订阅 Tech Digest</h2>
+        <button type="button" class="modal-close" data-close-modal aria-label="关闭">&times;</button>
+      </div>
+      <p class="modal-desc">每日 00:02 UTC 自动更新，选择你习惯的阅读方式：</p>
+      <ul class="subscribe-list">
+        <li>
+          <a href="<%= basePath %>weekly/feed.xml" target="_blank" rel="noopener">
+            <strong>每周精选 Atom RSS</strong>
+            <span>每周一期 Top 20 高分热帖，低噪音推荐</span>
+          </a>
+        </li>
+        <li>
+          <a href="<%= basePath %>feed.xml" target="_blank" rel="noopener">
+            <strong>Hacker News 日报 RSS</strong>
+            <span>每日精选高分热帖 + AI 中文摘要</span>
+          </a>
+        </li>
+        <li>
+          <a href="<%= basePath %>v2ex/feed.xml" target="_blank" rel="noopener">
+            <strong>V2EX 日报 RSS</strong>
+            <span>每日 V2EX 热门讨论汇总</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://t.me/+XVM4rZ_fH5xkZjhl" target="_blank" rel="noopener">
+            <strong>Telegram 频道</strong>
+            <span>每日自动推送到 Telegram</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://groups.google.com/g/mo-fish" target="_blank" rel="noopener">
+            <strong>Google Groups 邮件订阅</strong>
+            <span>每日邮件直达收件箱</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/jiacai2050/tech-digest/labels/posts" target="_blank" rel="noopener">
+            <strong>GitHub Issues</strong>
+            <span>Watch 仓库即可在 GitHub 收到每日更新</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="<%= basePath %>search.js"></script>
+</body>
+</html>

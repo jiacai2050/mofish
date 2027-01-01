@@ -8,6 +8,40 @@ const DATA_DIR = path.join(__dirname, '..', 'data', 'v2ex');
 const DIST_DIR = path.join(__dirname, '..', 'dist', 'v2ex');
 const SITE_URL = 'https://news.liujiacai.net/v2ex';
 
+// Non-technical / lifestyle / promotion V2EX node slugs
+const LIFE_NODE_SLUGS = new Set([
+  'life', 'career', 'random', 'libido', 'promotions', 'deals', 'all4all',
+  'car', 'invest', 'games', 'lol', 'fit', 'photograph', 'travel', 'food',
+  'movie', 'music', 'tv', 'sports', 'pet', 'love', 'chamber', 'water',
+  'house', 'marriage', 'baby', 'beijing', 'shanghai', 'hangzhou',
+  'shenzhen', 'guangzhou', 'chengdu', 'wuhan', 'nanjing', 'suzhou',
+  'xian', 'chongqing', 'changsha', 'tianjin', 'overseas', 'immigration',
+  'visa', 'creditcard', 'exchange', 'afterdark', 'flamewar', 'complaints',
+]);
+
+function classifyV2exPost(post) {
+  const slug = post.node_url ? post.node_url.split('/').filter(Boolean).pop() : '';
+  return LIFE_NODE_SLUGS.has(slug) ? 'life' : 'tech';
+}
+
+function enrichV2exPosts(posts) {
+  return (posts || []).map((post) => {
+    const category = classifyV2exPost(post);
+    const plain = post.description
+      ? post.description.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+      : '';
+    const summaryPreview = plain
+      ? (plain.length > 140 ? plain.slice(0, 140).trim() + '…' : plain)
+      : null;
+    return {
+      ...post,
+      category,
+      summaryPreview,
+      hasLongSummary: plain.length > 160,
+    };
+  });
+}
+
 function main() {
   write_site();
 }
@@ -38,19 +72,69 @@ function write_site() {
   fs.copyFileSync(path.join(__dirname, '..', 'templates', 'style.css'), path.join(DIST_DIR, 'style.css'));
   fs.copyFileSync(path.join(__dirname, '..', 'templates', 'search.js'), path.join(DIST_DIR, 'search.js'));
 
-  const indexHtml = ejs.render(indexTemplate, {
+  const nonEmptyDates = dates.filter((d) => (dayMap.get(d) || []).length > 0);
+  const latestDate = nonEmptyDates[nonEmptyDates.length - 1] || dates[dates.length - 1];
+
+  let latestDayRenderData = null;
+  for (let i = 0; i < dates.length; i++) {
+    const date = dates[i];
+    const prev = i > 0 ? dates[i - 1] : null;
+    const next = i < dates.length - 1 ? dates[i + 1] : null;
+    const enriched = enrichV2exPosts(dayMap.get(date));
+    const techCount = enriched.filter((p) => p.category === 'tech').length;
+    const lifeCount = enriched.length - techCount;
+
+    const dayHtml = ejs.render(dayTemplate, {
+      date,
+      posts: enriched,
+      techCount,
+      lifeCount,
+      format_time,
+      prev,
+      next,
+      isHome: false,
+      basePath: '../',
+      siteUrl: SITE_URL,
+    });
+    const dayDir = path.join(DIST_DIR, date);
+    if (!fs.existsSync(dayDir)) fs.mkdirSync(dayDir, { recursive: true });
+    fs.writeFileSync(path.join(dayDir, 'index.html'), dayHtml);
+
+    if (date === latestDate) {
+      latestDayRenderData = { date, posts: enriched, techCount, lifeCount, prev, next };
+    }
+  }
+
+  // Homepage directly renders the latest non-empty V2EX day
+  if (latestDayRenderData) {
+    const homeHtml = ejs.render(dayTemplate, {
+      ...latestDayRenderData,
+      format_time,
+      isHome: true,
+      basePath: '',
+      siteUrl: SITE_URL,
+    });
+    fs.writeFileSync(path.join(DIST_DIR, 'index.html'), homeHtml);
+    console.log(`Generated v2ex/index.html (latest day: ${latestDate})`);
+  }
+
+  // Render V2EX archives at v2ex/archives/index.html and v2ex/archives/{year}/index.html
+  const archivesRootDir = path.join(DIST_DIR, 'archives');
+  if (!fs.existsSync(archivesRootDir)) fs.mkdirSync(archivesRootDir, { recursive: true });
+
+  const latestArchiveHtml = ejs.render(indexTemplate, {
     months: yearMap.get(latestYear) || [],
     currentYear: latestYear,
     latestYear,
     allYears,
-    isArchive: false,
-    basePath: '',
+    isArchive: true,
+    basePath: '../',
+    siteUrl: SITE_URL,
   });
-  fs.writeFileSync(path.join(DIST_DIR, 'index.html'), indexHtml);
-  console.log(`Generated v2ex index.html (${latestYear})`);
+  fs.writeFileSync(path.join(archivesRootDir, 'index.html'), latestArchiveHtml);
+  console.log(`Generated v2ex/archives/index.html (${latestYear})`);
 
   for (const year of allYears) {
-    if (year === latestYear) continue;
     const archiveHtml = ejs.render(indexTemplate, {
       months: yearMap.get(year) || [],
       currentYear: year,
@@ -58,43 +142,29 @@ function write_site() {
       allYears,
       isArchive: true,
       basePath: '../../',
+      siteUrl: SITE_URL,
     });
     const archiveDir = path.join(DIST_DIR, 'archives', year);
     if (!fs.existsSync(archiveDir)) fs.mkdirSync(archiveDir, { recursive: true });
     fs.writeFileSync(path.join(archiveDir, 'index.html'), archiveHtml);
-    console.log(`Generated v2ex/archives/${year}/index.html`);
-  }
-
-  for (let i = 0; i < dates.length; i++) {
-    const date = dates[i];
-    const prev = i > 0 ? dates[i - 1] : null;
-    const next = i < dates.length - 1 ? dates[i + 1] : null;
-    const dayHtml = ejs.render(dayTemplate, {
-      date,
-      posts: dayMap.get(date),
-      format_time,
-      prev,
-      next,
-    });
-    const dayDir = path.join(DIST_DIR, date);
-    if (!fs.existsSync(dayDir)) fs.mkdirSync(dayDir, { recursive: true });
-    fs.writeFileSync(path.join(dayDir, 'index.html'), dayHtml);
   }
 
   const searchIndex = [];
   for (const date of dates.slice().reverse()) {
     dayMap.get(date).forEach((post, idx) => {
-      searchIndex.push({ t: post.title, d: date, i: idx });
+      const entry = { t: post.title, d: date, i: idx };
+      if (post.node) entry.h = post.node;
+      searchIndex.push(entry);
     });
   }
   fs.writeFileSync(path.join(DIST_DIR, 'search-index.json'), JSON.stringify(searchIndex));
   console.log(`Generated v2ex search-index.json (${searchIndex.length} entries)`);
 
-  const recentDates = dates.slice().reverse().filter((date) => dayMap.get(date).length > 0).slice(0, 60);
+  const recentDates = nonEmptyDates.slice().reverse().slice(0, 60);
   const feedUpdated = recentDates.length > 0 ? recentDates[0] + 'T00:00:00Z' : new Date().toISOString();
   let feed = `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <title>每日精选 V2EX 热帖</title>
+  <title>Tech Digest · V2EX 每日热帖</title>
   <link href="${SITE_URL}/feed.xml" rel="self"/>
   <link href="${SITE_URL}"/>
   <id>${SITE_URL}/</id>
@@ -124,9 +194,7 @@ function write_site() {
   feed += '</feed>\n';
   fs.writeFileSync(path.join(DIST_DIR, 'feed.xml'), feed);
   console.log('Generated v2ex feed.xml');
-
   console.log(`Generated ${dates.length} V2EX daily pages`);
-  console.log(`Total: ${dates.length + 4} files in dist/v2ex/`);
 }
 
 function get_dates() {
